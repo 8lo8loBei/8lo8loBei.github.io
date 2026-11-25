@@ -110,6 +110,9 @@ const orientation = Math.random() < 0.5 ? 'portrait' : 'landscape';
 document.getElementById('profile').dataset.galleryOrientation = orientation;
 const order = photos.filter(photo => photo.orientation === orientation);
 let position = 0;
+const photoDots = document.getElementById('photo-dots');
+photoDots.hidden = order.length < 2;
+order.forEach(() => photoDots.append(document.createElement('span')));
 let timer;
 const autoplay = order.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -144,6 +147,7 @@ async function showPhoto(index, announce = false) {
   photo.replaceWith(nextPhoto);
   photo = nextPhoto;
   placeholder.hidden = true;
+  [...photoDots.children].forEach((dot, dotIndex) => dot.classList.toggle('is-current', dotIndex === nextPosition));
   if (announce) photoStatus.textContent = `Photo ${nextPosition + 1} of ${order.length}`;
 }
 
@@ -166,3 +170,32 @@ if (autoplay) {
   document.addEventListener('visibilitychange', restartTimer);
   restartTimer();
 }
+
+const petalShades = [['#e2d5f8', '#b79de3'], ['#d3c1f1', '#a184d6'], ['#cbb6ee', '#9575cd']];
+const hyacinth = document.querySelector('.nameplate-hyacinth');
+hyacinth.addEventListener('click', () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Petals start from the flower head, the upper half of the illustration.
+  const box = hyacinth.getBoundingClientRect();
+  for (let index = 0; index < 9; index++) {
+    const petal = document.createElement('span');
+    const size = 5 + Math.random() * 5;
+    const [light, deep] = petalShades[index % petalShades.length];
+    petal.className = 'petal';
+    petal.style.cssText = `width:${size}px;height:${size * 1.25}px;` +
+      `left:${box.left + box.width * (.2 + Math.random() * .6)}px;` +
+      `top:${box.top + box.height * (.08 + Math.random() * .38)}px;` +
+      `--petal-light:${light};--petal-deep:${deep}`;
+    document.body.append(petal);
+    const drift = (Math.random() - .5) * 70;
+    const fall = 90 + Math.random() * 80;
+    const spin = (Math.random() - .5) * 540;
+    petal.animate([
+      { transform: 'translate(0, 0) rotate(0deg)', opacity: 0 },
+      { opacity: .95, offset: .12 },
+      { transform: `translate(${drift * .6}px, ${fall * .55}px) rotate(${spin * .6}deg)`, opacity: .9, offset: .6 },
+      { transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 0 }
+    ], { duration: 1500 + Math.random() * 900, delay: index * 45, easing: 'cubic-bezier(.35, .1, .6, 1)', fill: 'both' })
+      .finished.then(() => petal.remove());
+  }
+});

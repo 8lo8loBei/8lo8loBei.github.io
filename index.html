@@ -6,6 +6,8 @@
   <meta name="description" content="Beier Xiao, a fourth-year undergraduate at Peking University and an incoming master’s student interested in protein conformation modeling, protein sequence prediction, and virtual cells.">
   <meta name="theme-color" content="#fff6f8">
   <title>Beier Xiao</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/favicon.png">
   <link rel="canonical" href="https://8lo8lobei.github.io/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +113,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
+  <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 7 9 6.5L21 7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 14.5a2 2 0 0 1-2 2H8l-5 4.5V5.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-12z"/><path d="M14 2.5v5h5M9 13h6M9 17h6"/></symbol>
+  </svg>
   <header class="frame header">
     <div>
       <a class="wordmark" href="#top">Beier Xiao</a>
@@ -133,6 +143,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             Photos to be added
           </p>
         </div>
+        <div class="gallery-dots" id="photo-dots" aria-hidden="true"></div>
         <p class="gallery-status" id="photo-status" role="status"></p>
       </figure>
       <div>
@@ -146,7 +157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                   aria-label="Next photo" aria-controls="photo" title="Next photo" disabled>
             <span class="botanical-art botanical-hyacinth nameplate-art" aria-hidden="true"></span>
           </button>
-          <h1 id="name">Beier Xiao <span class="name-zh" lang="zh-CN">肖贝儿</span></h1>
+          <h1 id="name"><span class="name-en">Beier Xiao</span> <span class="name-zh" lang="zh-CN">肖贝儿</span></h1>
         </div>
         <p class="intro">
           I’m a fourth-year undergraduate at Peking University and an incoming master’s student. My research interests include <strong>protein conformation modeling</strong>, <strong>protein sequence prediction</strong>, and <strong>virtual cells</strong>.
@@ -154,9 +165,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <section class="contact" id="contact" aria-labelledby="contact-title">
           <h2 class="detail-title" id="contact-title">Contact</h2>
           <ul>
-            <li><a href="mailto:beier_xiao@stu.pku.edu.cn">beier_xiao@stu.pku.edu.cn</a></li>
-            <li><a href="https://github.com/8lo8loBei">GitHub <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://aclanthology.org/people/beier-xiao/">ACL Anthology <span aria-hidden="true">↗</span></a></li>
+            <li><a href="mailto:beier_xiao@stu.pku.edu.cn"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>beier_xiao@stu.pku.edu.cn</a></li>
+            <li><a href="https://github.com/8lo8loBei"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub <span class="ext" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://aclanthology.org/people/beier-xiao/"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>ACL Anthology <span class="ext" aria-hidden="true">↗</span></a></li>
           </ul>
         </section>
       </div>
@@ -223,9 +234,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               SciCustom builds tailored benchmarks from scientific data to evaluate the capabilities that language models need for a specific research task.
             </p>
             <div class="links">
-              <a href="https://aclanthology.org/2026.acl-long.2117/">ACL Anthology <span aria-hidden="true">↗</span></a>
-              <a href="https://openreview.net/forum?id=xVpwVoz6u8">OpenReview <span aria-hidden="true">↗</span></a>
-              <a href="https://github.com/yjwtheonly/SciCustom">Code <span aria-hidden="true">↗</span></a>
+              <a href="https://aclanthology.org/2026.acl-long.2117/"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>ACL Anthology <span class="ext" aria-hidden="true">↗</span></a>
+              <a href="https://openreview.net/forum?id=xVpwVoz6u8"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>OpenReview <span class="ext" aria-hidden="true">↗</span></a>
+              <a href="https://github.com/yjwtheonly/SciCustom"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code <span class="ext" aria-hidden="true">↗</span></a>
             </div>
           </div>
         </article>
@@ -242,7 +253,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <p class="authors">Chengpeng Hu, <strong>Beier Xiao</strong>, Calvin Yu-Chian Chen</p>
             <p class="description">This study uses a virtual cell model to prioritize traditional Chinese medicine ingredients by their predicted effects on immune cell recovery.</p>
             <div class="links">
-              <a href="https://doi.org/10.64898/2026.06.16.732528">bioRxiv <span aria-hidden="true">↗</span></a>
+              <a href="https://doi.org/10.64898/2026.06.16.732528"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>bioRxiv <span class="ext" aria-hidden="true">↗</span></a>
             </div>
           </div>
         </article>
@@ -287,8 +298,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </main>
   <footer class="frame footer">
     <div class="footer-meta">
-      <span>@Beier Xiao 2026</span>
-      <span>Last updated <time datetime="2026-11-18">November 18, 2026</time></span>
+      <span>© 2026 Beier Xiao</span>
+      <span>Last updated <time datetime="2026-11-25">November 25, 2026</time></span>
     </div>
     <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </footer>
