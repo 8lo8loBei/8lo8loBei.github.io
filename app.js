@@ -198,14 +198,15 @@
     { src: "./assets/gallery/photo-01.webp", alt: "Winter afternoon walk", w: 694, h: 1040 },
     { src: "./assets/gallery/photo-11.webp", alt: "Cozy cafe noodles moment", w: 780, h: 1040 },
     { src: "./assets/gallery/photo-08.webp", alt: "Snowy winter day", w: 1040, h: 694 },
+    { src: "./assets/gallery/photo-15.webp", alt: "Sunlit woods with Fujifilm camera", w: 1024, h: 682 },
   ];
 
-  // 14 unique photos across 4 spreads: ZERO repeated photos & ZERO same-shoot photos on the same page
+  // 15 unique photos across 4 spreads: ZERO repeated photos & ZERO same-shoot photos on the same page
   const spreads = [
-    [0, 1, 2, 6],   // Spread 1 (4): cream hat + cherry window + yellow flowers + wisteria 1
+    [0, 14, 2, 6],  // Spread 1 (4): cream hat + backlit Fujifilm woods + yellow flowers + wisteria 1
     [4, 5, 10, 12], // Spread 2 (4): white dress + seaside wide + green trees + cafe noodles
     [3, 9, 7, 11],  // Spread 3 (4): seaside portrait + riverside wide + wisteria 2 + winter walk
-    [8, 13],        // Spread 4 (2): sunlit campus portrait + snowy winter wide (balanced diptych)
+    [8, 1, 13],     // Spread 4 (3): sunlit campus portrait + cherry window + snowy winter wide
   ];
 
   let spreadIdx = 0;
@@ -216,7 +217,7 @@
   function renderSpread(idx) {
     spreadIdx = (idx + spreads.length) % spreads.length;
     const indices = spreads[spreadIdx];
-    collageCanvas.classList.toggle("is-diptych", indices.length === 2);
+    collageCanvas.classList.toggle("is-triptych", indices.length === 3);
     collageSlots.forEach((slotBtn, i) => {
       if (i >= indices.length) {
         slotBtn.hidden = true;
@@ -281,7 +282,8 @@
   collageSlots.forEach((slotBtn) => {
     slotBtn.addEventListener("click", () => openLightbox(Number(slotBtn.dataset.photoIndex) || 0));
   });
-  document.getElementById("open-lightbox-btn").addEventListener("click", () => openLightbox(0));
+  const openLightboxBtn = document.getElementById("open-lightbox-btn");
+  if (openLightboxBtn) openLightboxBtn.addEventListener("click", () => openLightbox(0));
   document.getElementById("lb-prev").addEventListener("click", () => setLightboxPhoto(lbIdx - 1));
   document.getElementById("lb-next").addEventListener("click", () => setLightboxPhoto(lbIdx + 1));
   lightbox.addEventListener("keydown", (e) => {
@@ -337,10 +339,12 @@
     }
   }
   const scatterBtn = document.getElementById("scatter-petals-btn");
-  scatterBtn.addEventListener("click", () => {
-    const r = scatterBtn.getBoundingClientRect();
-    burstPetals(r.left + r.width * 0.5, r.top, 14);
-  });
+  if (scatterBtn) {
+    scatterBtn.addEventListener("click", () => {
+      const r = scatterBtn.getBoundingClientRect();
+      burstPetals(r.left + r.width * 0.5, r.top, 14);
+    });
+  }
 
   // Meadow Goose & Teddy Bear interactions
   const pond = document.getElementById("pond-scene");

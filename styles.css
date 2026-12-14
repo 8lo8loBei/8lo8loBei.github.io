@@ -559,9 +559,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .slot-2 { left: 41%;  bottom: 2%; width: 31%; max-height: 52%; z-index: 4; }
 .slot-3 { right: 1%;  bottom: 0%; width: 32%; max-height: 54%; z-index: 3; }
 
-/* Balanced 2-photo diptych layout for Spread 4 (zero repeated photos!) */
-.collage-canvas.is-diptych .slot-0 { left: 2%;  top: 8%;    width: 46%; max-height: 84%; }
-.collage-canvas.is-diptych .slot-1 { right: 0%; top: 18%;   width: 58%; max-height: 68%; }
+/* Balanced 3-photo triptych layout for Spread 4 (15 unique photos, zero repeats!) */
+.collage-canvas.is-triptych .slot-0 { left: 1%;  top: 5%;    width: 45%; max-height: 86%; z-index: 3; }
+.collage-canvas.is-triptych .slot-1 { right: 0%; top: 2%;    width: 55%; max-height: 49%; z-index: 2; }
+.collage-canvas.is-triptych .slot-2 { left: auto; right: 2%; bottom: 2%; width: 53%; max-height: 49%; z-index: 4; }
 
 .collage-bar {
   width: fit-content;
