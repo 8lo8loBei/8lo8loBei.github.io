@@ -47,13 +47,20 @@
     </nav>
   </header>
 
-  <!-- Right-edge 5-page rail -->
+  <!-- Right-edge 5-page rail (desktop) -->
   <nav class="page-rail" id="page-rail" aria-label="Page navigation">
     <button type="button" class="rail-dot is-current" data-goto="0" data-label="Home" aria-label="Page 1: Home"></button>
     <button type="button" class="rail-dot" data-goto="1" data-label="About &amp; Photos" aria-label="Page 2: About and Photos"></button>
     <button type="button" class="rail-dot" data-goto="2" data-label="Education &amp; Experience" aria-label="Page 3: Education and Experience"></button>
     <button type="button" class="rail-dot" data-goto="3" data-label="Publications &amp; Work" aria-label="Page 4: Publications and Selected Work"></button>
     <button type="button" class="rail-dot" data-goto="4" data-label="Contact &amp; Meadow" aria-label="Page 5: Contact and Meadow"></button>
+  </nav>
+
+  <!-- Sleek mobile-only bottom pager so touch readers never accidentally flip pages -->
+  <nav class="mobile-pager" id="mobile-pager" aria-label="Mobile page switcher">
+    <button type="button" class="mp-btn" id="mp-prev" aria-label="Previous page">←</button>
+    <span class="mp-label" id="mp-label">1 / 5 · Home</span>
+    <button type="button" class="mp-btn" id="mp-next" aria-label="Next page">→</button>
   </nav>
 
   <!-- Fixed 100vh Disney Multiplane Camera Stage (1 swipe = 1 clean page transition) -->
@@ -133,18 +140,24 @@
 
           <div class="spread-photos" id="spread-photos">
             <div class="collage-canvas" id="collage-grid">
-              <button type="button" class="collage-slot slot-0" data-slot="0" aria-label="View photo">
-                <img alt="">
-              </button>
-              <button type="button" class="collage-slot slot-1" data-slot="1" aria-label="View photo">
-                <img alt="">
-              </button>
-              <button type="button" class="collage-slot slot-2" data-slot="2" aria-label="View photo">
-                <img alt="">
-              </button>
-              <button type="button" class="collage-slot slot-3" data-slot="3" aria-label="View photo">
-                <img alt="">
-              </button>
+              <div class="col-left">
+                <button type="button" class="collage-slot slot-0" data-slot="0" aria-label="View photo">
+                  <img alt="">
+                </button>
+              </div>
+              <div class="col-right">
+                <button type="button" class="collage-slot slot-1" data-slot="1" aria-label="View photo">
+                  <img alt="">
+                </button>
+                <div class="col-subrow" id="collage-subrow">
+                  <button type="button" class="collage-slot slot-2" data-slot="2" aria-label="View photo">
+                    <img alt="">
+                  </button>
+                  <button type="button" class="collage-slot slot-3" data-slot="3" aria-label="View photo">
+                    <img alt="">
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div class="collage-bar">

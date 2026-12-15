@@ -449,6 +449,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   gap: clamp(1.3rem, 2.8vw, 2.6rem);
   align-items: center;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
 .spread-bio {
   position: relative;
@@ -515,54 +518,80 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   width: 100%;
 }
 
-/* Borderless Irregular Editorial Collage with Soft Feathered Transparent Edges */
+/* Borderless Irregular Adaptive Collage — supports 9:16, 2:3, 3:4, and 3:2 cleanly with ZERO overlap or cropping */
 .collage-canvas {
-  position: relative;
   width: min(100%, 44rem);
-  height: min(69dvh, 36.5rem);
-  min-height: 23rem;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(.55rem, 1.2vw, 1rem);
+  align-items: center;
 }
+.col-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.col-right {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.5rem, 1.1vw, .9rem);
+  min-width: 0;
+}
+.col-subrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.5rem, 1.1vw, .9rem);
+  align-items: start;
+}
+.collage-canvas.is-triptych .col-subrow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .collage-slot {
-  position: absolute;
-  display: block;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
-  overflow: visible;
   cursor: zoom-in;
-  transition: transform .36s var(--ease-disney), filter .3s ease;
+  transform: translate3d(var(--shift-x, 0), 0, 0);
+  transition: transform .34s var(--ease-disney), filter .28s ease;
 }
 .collage-slot:hover {
-  transform: translateY(-4px) scale(1.045);
+  transform: translate3d(var(--shift-x, 0), -4px, 0) scale(1.035);
   filter: saturate(1.06);
-  z-index: 6 !important;
+  z-index: 4;
 }
+/* Each image preserves its exact natural aspect ratio inside its max bounds -> feathered mask hugs true edges! */
 .collage-slot img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Softly feather all 4 edges transparently into the watercolor canvas while keeping the subject 100% sharp */
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
   -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0,0,0,.78) 9%, #000 18%, #000 82%, rgba(0,0,0,.78) 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.78) 9%, #000 18%, #000 82%, rgba(0,0,0,.78) 91%, transparent 100%);
+    linear-gradient(to right, transparent 0%, rgba(0,0,0,.8) 8%, #000 16%, #000 84%, rgba(0,0,0,.8) 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.8) 8%, #000 16%, #000 84%, rgba(0,0,0,.8) 92%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to right, transparent 0%, rgba(0,0,0,.78) 9%, #000 18%, #000 82%, rgba(0,0,0,.78) 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.78) 9%, #000 18%, #000 82%, rgba(0,0,0,.78) 91%, transparent 100%);
+    linear-gradient(to right, transparent 0%, rgba(0,0,0,.8) 8%, #000 16%, #000 84%, rgba(0,0,0,.8) 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.8) 8%, #000 16%, #000 84%, rgba(0,0,0,.8) 92%, transparent 100%);
   mask-composite: intersect;
 }
 
-/* Irregular dreamy asymmetric placement (exact photo aspect ratios set dynamically in JS -> zero cropping!) */
-.slot-0 { left: 0%;   top: 5%;    width: 47%; max-height: 88%; z-index: 3; }
-.slot-1 { right: 0%;  top: 0%;    width: 55%; max-height: 52%; z-index: 2; }
-.slot-2 { left: 41%;  bottom: 2%; width: 31%; max-height: 52%; z-index: 4; }
-.slot-3 { right: 1%;  bottom: 0%; width: 32%; max-height: 54%; z-index: 3; }
-
-/* Balanced 3-photo triptych layout for Spread 4 (15 unique photos, zero repeats!) */
-.collage-canvas.is-triptych .slot-0 { left: 1%;  top: 5%;    width: 45%; max-height: 86%; z-index: 3; }
-.collage-canvas.is-triptych .slot-1 { right: 0%; top: 2%;    width: 55%; max-height: 49%; z-index: 2; }
-.collage-canvas.is-triptych .slot-2 { left: auto; right: 2%; bottom: 2%; width: 53%; max-height: 49%; z-index: 4; }
+/* Subtle organic irregular stagger + height ceilings so 9:16, 2:3, 3:4, and 3:2 all balance harmoniously */
+.slot-0 img { max-height: min(62dvh, 32rem); }
+.slot-1 { --shift-x: -2%; }
+.slot-1 img { max-height: min(31dvh, 16.5rem); }
+.slot-2 img { max-height: min(30dvh, 15.8rem); }
+.slot-3 { margin-top: .75rem; }
+.slot-3 img { max-height: min(30dvh, 15.8rem); }
+.collage-canvas.is-triptych .slot-2 { --shift-x: 2.5%; }
+.collage-canvas.is-triptych .slot-2 img { max-height: min(30dvh, 16rem); }
 
 .collage-bar {
   width: fit-content;
@@ -597,6 +626,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   right: auto;
   bottom: auto;
   width: min(84vw, 72rem);
+  max-height: calc(100dvh - 5.6rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
 .cv-grid {
   display: grid;
@@ -663,6 +696,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   right: auto;
   bottom: auto;
   width: min(82vw, 70rem);
+  max-height: calc(100dvh - 5.2rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
 .paper-cards { display: grid; gap: clamp(.65rem, 1.4dvh, .95rem); }
 .paper-card {
@@ -864,27 +901,84 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .figure-preview form { display: flex; justify-content: flex-end; margin-bottom: .7rem; }
 .figure-preview img { display: block; width: 100%; max-height: 75dvh; object-fit: contain; }
 
+/* Sleek mobile-only bottom pager (hidden on desktop) */
+.mobile-pager {
+  display: none;
+}
+
 /* ================= RESPONSIVE MOBILE ================= */
 @media (max-width: 58rem) {
   .corner-header { padding: .75rem 1rem; }
   .wordmark-zh, .nav-link-btn, .page-rail { display: none; }
-  .spread-layout, .academic-layout, .research-layout {
-    top: 4.3rem;
-    bottom: 1.2rem;
-    left: 1rem;
-    right: 1rem;
-    width: auto;
-    overflow-y: auto;
+  .amor-watermark { display: none; }
+
+  .mobile-pager {
+    position: fixed;
+    left: 50%;
+    bottom: max(.75rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 54;
+    display: inline-flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .28rem .42rem;
+    border-radius: 999px;
+    background: rgba(255, 254, 252, 0.88);
+    border: 1px solid rgba(164, 194, 220, 0.72);
+    box-shadow: 0 .65rem 1.6rem -.9rem rgba(24, 52, 86, 0.28);
   }
-  .spread-layout { grid-template-columns: 1fr; gap: .85rem; }
-  .collage-canvas { height: 22rem; min-height: 20rem; }
-  .collage-bar { width: 100%; }
+  .mp-btn {
+    width: 2.05rem;
+    height: 2.05rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(136, 174, 208, 0.65);
+    background: #fffefe;
+    color: var(--accent);
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mp-btn:disabled { opacity: .35; cursor: default; }
+  .mp-label {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 7.4rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .spread-layout, .academic-layout, .research-layout {
+    top: 4.25rem;
+    bottom: 0;
+    left: .85rem;
+    right: .85rem;
+    width: auto;
+    max-height: none;
+    padding-bottom: 4.8rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    align-items: start;
+    align-content: start;
+  }
+  .spread-layout { grid-template-columns: 1fr; gap: 1rem; }
+  .collage-canvas { grid-template-columns: 1fr; gap: .65rem; width: 100%; }
+  .slot-0 img { max-height: 22rem; }
+  .slot-1, .collage-canvas.is-triptych .slot-2 { --shift-x: 0; }
+  .slot-1 img { max-height: 15rem; }
+  .slot-2 img, .slot-3 img { max-height: 15.5rem; }
+  .slot-3 { margin-top: .45rem; }
+  .collage-bar { width: fit-content; }
   .cv-grid, .selected-work-row { grid-template-columns: 1fr; gap: .75rem; }
   .paper-card { grid-template-columns: 1fr; }
   .paper-thumb { display: none; }
-  .opening-content { padding-top: 20dvh; padding-inline: 8vw; }
-  .pond-actor { left: 4%; bottom: 4%; width: 46%; }
-  .bear-actor { right: 4%; bottom: 5%; width: 32vw; height: 32vw; }
+  .opening-content { padding-top: 18dvh; padding-inline: 7vw; }
+  .beat-finale { top: 4.4rem; width: calc(100vw - 1.7rem); margin-left: calc((100vw - 1.7rem) / -2); }
+  .pond-actor { left: 4%; bottom: 3.4rem; width: 46%; }
+  .bear-actor { right: 4%; bottom: 3.5rem; width: 32vw; height: 32vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,10 @@
   const cornerHeader = document.getElementById("corner-header");
   const pages = [...document.querySelectorAll(".page")];
   const railDots = [...document.querySelectorAll(".rail-dot")];
+  const mpPrev = document.getElementById("mp-prev");
+  const mpNext = document.getElementById("mp-next");
+  const mpLabel = document.getElementById("mp-label");
+  const pageNames = ["Home", "About", "Experience", "Research", "Contact"];
 
   const TOTAL_PAGES = pages.length;
   let currentPage = 0;
@@ -43,6 +47,15 @@
       dot.setAttribute("aria-current", i === currentPage ? "page" : "false");
     });
 
+    // Update mobile pager label & buttons
+    if (mpLabel) mpLabel.textContent = `${currentPage + 1} / ${TOTAL_PAGES} · ${pageNames[currentPage]}`;
+    if (mpPrev) mpPrev.disabled = currentPage === 0;
+    if (mpNext) mpNext.disabled = currentPage === TOTAL_PAGES - 1;
+
+    // Reset newly entered page's inner scroll cleanly to top
+    const innerScroll = pages[currentPage].querySelector(".spread-layout, .academic-layout, .research-layout");
+    if (innerScroll) innerScroll.scrollTop = 0;
+
     // Corner header strictly hidden on Opening Page 0
     const showHeader = currentPage > 0;
     cornerHeader.classList.toggle("is-visible", showHeader);
@@ -59,66 +72,173 @@
   function goToPage(targetIdx) {
     const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, targetIdx));
     if (clamped === currentPage) return;
-    lockedUntil = performance.now() + (forcedReducedMotion ? 120 : 860);
+    lockedUntil = performance.now() + (forcedReducedMotion ? 120 : 820);
     applyPageState(clamped);
   }
 
+  if (mpPrev) mpPrev.addEventListener("click", () => goToPage(currentPage - 1));
+  if (mpNext) mpNext.addEventListener("click", () => goToPage(currentPage + 1));
+
+  // Helper: find scrollable inner container on the current active page (if any)
+  function getScrollableAncestor(target) {
+    let el = target instanceof Element ? target : null;
+    const activePage = pages[currentPage];
+    while (el && el !== activePage && el !== document.body) {
+      const style = window.getComputedStyle(el);
+      const canY = (style.overflowY === "auto" || style.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 4;
+      if (canY) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function isAtTop(el) {
+    return !el || el.scrollTop <= 2;
+  }
+  function isAtBottom(el) {
+    return !el || el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  }
+
   // ================================================================
-  // 1-SWIPE = 1-PAGE GESTURE ENGINE (ZERO OVERSHOOT ON TRACKPADS!)
+  // DESKTOP WHEEL / TRACKPAD ENGINE (INERTIA-PROOF + INNER-SCROLL SAFE)
   // ================================================================
-  let prevAbsDelta = 0;
+  let gestureConsumed = false;
   let lastWheelAt = 0;
+  let prevAbsY = 0;
+  let lastDir = 0;
   let wheelAccum = 0;
+  let boundaryCooldownUntil = 0;
 
   window.addEventListener("wheel", (e) => {
-    // Allow normal scrolling inside open <dialog> modals
     if (document.querySelector("dialog[open]")) return;
-    e.preventDefault();
+
+    // Ignore predominantly horizontal trackpad swipes
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.15) return;
 
     const now = performance.now();
-    const absY = Math.abs(e.deltaY);
+    const dy = e.deltaY;
+    const absY = Math.abs(dy);
+    const dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+    if (dir === 0) return;
+
+    // If inside a scrollable content box that still has room in this direction, let it scroll natively!
+    const scroller = getScrollableAncestor(e.target);
+    if (scroller) {
+      const hasRoom = (dir > 0 && !isAtBottom(scroller)) || (dir < 0 && !isAtTop(scroller));
+      if (hasRoom) {
+        gestureConsumed = false;
+        wheelAccum = 0;
+        boundaryCooldownUntil = now + 260;
+        lastWheelAt = now;
+        prevAbsY = absY;
+        lastDir = dir;
+        return;
+      }
+      // Just arrived at the scroll boundary during the same swipe -> absorb tail before allowing page flip
+      if (now < boundaryCooldownUntil) {
+        e.preventDefault();
+        lastWheelAt = now;
+        prevAbsY = absY;
+        return;
+      }
+    }
+
+    e.preventDefault();
+
     const gap = now - lastWheelAt;
     lastWheelAt = now;
 
-    // Ignore inertial momentum tail from a previous MacBook trackpad swipe!
-    if (now < lockedUntil) {
-      prevAbsDelta = absY;
+    // Detect whether a brand-new intentional gesture started after a pause, reversal, or sharp fresh flick
+    const isPause = gap > 145;
+    const isReversal = lastDir !== 0 && dir !== lastDir;
+    const isFreshAccel = now >= lockedUntil && gap > 24 && absY > prevAbsY * 1.65 && absY >= 24;
+
+    if (isPause || isReversal || isFreshAccel) {
+      gestureConsumed = false;
       wheelAccum = 0;
-      return;
     }
 
-    // If events are tightly spaced (<95ms) and smoothly decaying, that's trackpad inertia tail
-    if (gap < 95 && absY <= prevAbsDelta * 0.92 && absY < 45) {
-      prevAbsDelta = absY;
-      return;
-    }
-    prevAbsDelta = absY;
+    prevAbsY = absY;
+    lastDir = dir;
 
-    // Reset accumulator if user paused between gestures
-    if (gap > 160) wheelAccum = 0;
-    wheelAccum += e.deltaY;
+    if (gestureConsumed || now < lockedUntil) return;
 
-    if (Math.abs(wheelAccum) >= 28) {
-      const dir = wheelAccum > 0 ? 1 : -1;
+    wheelAccum += dy;
+    if (Math.abs(wheelAccum) >= 34) {
+      gestureConsumed = true;
       wheelAccum = 0;
       goToPage(currentPage + dir);
     }
   }, { passive: false });
 
-  // Mobile touch swipe up / down (1 swipe = 1 page)
+  // ================================================================
+  // MOBILE TOUCH ENGINE (BOUNDARY-LOCKED, ZERO ACCIDENTAL CONTENT FLIPS)
+  // ================================================================
+  let touchStartX = null;
   let touchStartY = null;
+  let touchStartTime = 0;
+  let touchScroller = null;
+  let touchStartedAtTop = true;
+  let touchStartedAtBottom = true;
+  let touchMovedInner = false;
+  let touchStartScrollTop = 0;
+
   window.addEventListener("touchstart", (e) => {
-    if (document.querySelector("dialog[open]") || e.touches.length !== 1) return;
-    touchStartY = e.touches[0].clientY;
+    if (document.querySelector("dialog[open]") || e.touches.length !== 1) {
+      touchStartY = null;
+      return;
+    }
+    const t = e.touches[0];
+    // Never hijack taps/drags inside interactive controls or horizontal strips
+    if (t.target instanceof Element && t.target.closest("button, a, .mobile-pager, .lightbox-strip")) {
+      touchStartY = null;
+      return;
+    }
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchStartTime = performance.now();
+    touchScroller = getScrollableAncestor(t.target);
+    touchStartScrollTop = touchScroller ? touchScroller.scrollTop : 0;
+    touchStartedAtTop = isAtTop(touchScroller);
+    touchStartedAtBottom = isAtBottom(touchScroller);
+    touchMovedInner = false;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", () => {
+    if (touchScroller && Math.abs(touchScroller.scrollTop - touchStartScrollTop) > 2) {
+      touchMovedInner = true;
+    }
   }, { passive: true });
 
   window.addEventListener("touchend", (e) => {
     if (touchStartY === null || document.querySelector("dialog[open]")) return;
-    const dy = touchStartY - e.changedTouches[0].clientY;
+    const t = e.changedTouches[0];
+    const dx = touchStartX - t.clientX;
+    const dy = touchStartY - t.clientY;
+    const elapsed = performance.now() - touchStartTime;
+    const scroller = touchScroller;
+    const movedInner = touchMovedInner || (scroller && Math.abs(scroller.scrollTop - touchStartScrollTop) > 2);
+    touchStartX = null;
     touchStartY = null;
-    if (Math.abs(dy) >= 42 && performance.now() >= lockedUntil) {
-      goToPage(currentPage + (dy > 0 ? 1 : -1));
+    touchScroller = null;
+
+    // If the user scrolled inner content at all during this touch, NEVER flip pages!
+    if (movedInner) return;
+
+    // Require a deliberate, clearly vertical swipe (not a casual tap or diagonal graze)
+    const absY = Math.abs(dy);
+    const absX = Math.abs(dx);
+    if (absY < 76 || absY < absX * 1.55 || elapsed > 650) return;
+    if (performance.now() < lockedUntil) return;
+
+    const dir = dy > 0 ? 1 : -1;
+    // For scrollable pages, ONLY flip when the gesture STARTED and ENDED right at that edge
+    if (scroller) {
+      if (dir > 0 && !(touchStartedAtBottom && isAtBottom(scroller))) return;
+      if (dir < 0 && !(touchStartedAtTop && isAtTop(scroller))) return;
     }
+
+    goToPage(currentPage + dir);
   }, { passive: true });
 
   // Keyboard navigation
@@ -229,8 +349,8 @@
       const img = slotBtn.querySelector("img");
       img.src = item.src;
       img.alt = item.alt;
-      // Exact native photo aspect ratio -> 100% full portrait/landscape with ZERO cropping!
-      slotBtn.style.aspectRatio = `${item.w} / ${item.h}`;
+      img.width = item.w;
+      img.height = item.h;
       slotBtn.dataset.photoIndex = String(pIdx);
       slotBtn.setAttribute("aria-label", `Enlarge photo: ${item.alt}`);
     });
