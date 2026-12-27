@@ -699,13 +699,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .tl-place { margin: .15rem 0 0; font-size: var(--fs-small); font-weight: 700; color: var(--muted); }
 .tl-note { margin: .18rem 0 0; font-size: var(--fs-small); color: #3f5772; line-height: 1.48; }
 
-/* ================= PAGE 3: PUBLICATIONS & SELECTED WORK (keeps right protein ribbon fold unobstructed!) ================= */
+/* ================= PAGE 3: PUBLICATIONS & SELECTED WORK ================= */
 .research-layout {
   top: clamp(4rem, 8.2dvh, 5.4rem);
-  left: clamp(1.5rem, 4.2vw, 5.8rem);
+  left: clamp(1.5rem, 4.6vw, 6.5rem);
   right: auto;
   bottom: auto;
-  width: min(62vw, 57rem);
+  width: min(calc(100vw - clamp(4.8rem, 9.2vw, 11rem)), 72rem);
   max-height: calc(100dvh - clamp(4.8rem, 9.4dvh, 6.4rem));
   overflow-y: auto;
   overscroll-behavior-y: contain;
